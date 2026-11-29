@@ -61,6 +61,18 @@ for before/after hardening comparisons. Keep real captures outside the repo
 
 Errors go to stderr.
 
+## Results at a glance
+
+Packets sent by a Windows 11 VM before and after disabling the protocol (two capture runs, about five minutes each):
+
+| Protocol | Run 1 before / after | Run 2 before / after |
+|----------|----------------------|----------------------|
+| LLMNR | 40 / 0 | 40 / 0 |
+| NBNS | 15 / 0 | 27 / 0 |
+| SSDP | none sent | 12 / 0 |
+
+Method, validity checks, and limitations are in the case study below.
+
 ## Case study
 
 [Windows 11 name-resolution hardening, before/after](docs/case-study-win11-name-resolution.md)
