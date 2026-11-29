@@ -65,6 +65,8 @@ Errors go to stderr.
 
 [Windows 11 name-resolution hardening, before/after](docs/case-study-win11-name-resolution.md)
 
+Companion lab: [Name Resolution and Discovery](../name-resolution-and-discovery/README.md), which documents the hardening steps and evidence for the same protocols.
+
 ## Limitations
 
 - A packet whose ports match two tracked protocols (for example 137 and 1900) is

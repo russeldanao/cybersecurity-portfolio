@@ -12,7 +12,7 @@ Use this as a private working checklist for turning draft study guides into evid
 ## Other portfolio builds
 
 - [ ] Finish the [Network Diagnostics and Packet Analysis pathway](02-network-and-host-hardening/computer-networks/labs/network-diagnostics-and-packet-analysis/README.md), clearly separating any existing observations from new rerun results.
-- [ ] Validate the [PCAP Protocol Counter](02-network-and-host-hardening/network-security/labs/pcap-protocol-counter/README.md) with authorized sample captures; document its limitations.
+- [x] Validate the [PCAP Protocol Counter](02-network-and-host-hardening/network-security/labs/pcap-protocol-counter/README.md) with authorized sample captures; document its limitations.
 - [ ] Choose one lab from [Detection & Incident Response](03-detection-and-incident-response/README.md) and write a case study with triage, a timeline, IOCs, containment, recovery, and lessons learned.
 - [ ] Build the planned Entra ID lifecycle and asset-risk lab using dummy identities and eligible free or local resources.
 - [ ] Build the planned GRC package: NIST CSF 2.0 maturity assessment, risk register, and starter policy/SoA outline.

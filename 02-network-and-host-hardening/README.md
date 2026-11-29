@@ -6,7 +6,7 @@ Network and endpoint study guides, with lab procedures intended for safe local r
 
 - [Computer Networks](computer-networks/README.md)
 - [Name Resolution and Discovery lab study guide](network-security/labs/name-resolution-and-discovery/README.md)
-- [PCAP Protocol Counter study guide](network-security/labs/pcap-protocol-counter/README.md)
+- [PCAP Protocol Counter](network-security/labs/pcap-protocol-counter/README.md): Python/Scapy tool that counts NBNS, LLMNR, and SSDP per source IP and compares before/after captures; unit-tested, with CI and a case study
 - [Wireless assessment lab](network-security/labs/wireless-assessment/README.md)
 - [Cryptography and data integrity lab pathway](network-security/labs/cryptography-and-integrity/README.md)
 - [Network security notes](network-security/notes/)

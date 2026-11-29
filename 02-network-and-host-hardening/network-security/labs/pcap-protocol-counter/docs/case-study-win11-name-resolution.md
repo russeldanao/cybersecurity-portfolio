@@ -17,10 +17,10 @@ LLMNR (UDP/5355) and the NetBIOS name service, NBNS (UDP/137), are name-resoluti
 
 | Item | Value |
 |------|-------|
-| Hypervisor | VMware |
+| Hypervisor | VMware Workstation Pro |
 | Target | Windows 11 VM (Win11-Lab01) |
 | Network | Isolated host-only network (VMnet1) |
-| Capture point | Wireshark on the host's VMnet1 adapter |
+| Capture point | Wireshark 4.6.9 on the host's VMnet1 adapter, no capture filter |
 | Analysis | pcap-protocol-counter (this repository) |
 | Reset point | VM snapshot `pre-hardening`, taken before any change |
 
@@ -119,4 +119,4 @@ Before comparing, keep only the rows whose `source_ip` is one of the VM's own ad
 
 ## Related
 
-Other labs in the portfolio's network-security folder: https://github.com/russeldanao/cybersecurity-portfolio/tree/main/02-network-and-host-hardening/network-security/labs
+The companion lab [Name Resolution and Discovery](../../name-resolution-and-discovery/README.md) documents the hardening steps and evidence for the same protocols. The two labs used separate captures and count differently, so their absolute numbers are not comparable. This case study counts every NBNS, LLMNR, and SSDP packet the VM sent during a fixed five-minute capture, IPv4 and IPv6 together, queries and responses included. The result they share is that NetBIOS and LLMNR traffic falls to zero once disabled.
