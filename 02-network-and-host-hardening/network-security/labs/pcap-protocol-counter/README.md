@@ -1,64 +1,89 @@
-# PCAP Protocol Counter — Lab Study Guide
-> **Draft study guide ? prior results and evidence are unavailable or have not been reverified. Treat existing details as study notes; rerun and sanitize before reporting findings.** [Use the lab template](../../../../LAB-STUDY-TEMPLATE.md).
+# pcap-protocol-counter
 
+[![pcap-protocol-counter tests](https://github.com/russeldanao/cybersecurity-portfolio/actions/workflows/pcap-protocol-counter.yml/badge.svg)](https://github.com/russeldanao/cybersecurity-portfolio/actions/workflows/pcap-protocol-counter.yml)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 
+Python/Scapy CLI that counts NBNS (UDP/137), LLMNR (UDP/5355), and SSDP (UDP/1900)
+packets per source IP in `.pcap`, `.pcapng`, and `.cap` files. Ports are matched on
+source or destination port for IPv4 and IPv6 packets. Only counts are output; raw
+payloads are never printed.
 
-## Sanitize First
+## Why these protocols
 
-- Analyze only packet captures you own or are authorized to use.
-- Keep original PCAP/PCAPNG files outside the repository.
-- Never publish packet payloads, real source addresses, hostnames, credentials, or personal data.
-- Review and pseudonymize command output before sharing; aggregate output still contains source IP addresses.
+- **LLMNR and NBNS** are Windows name-resolution fallbacks. Attackers on the local
+  network can answer them to capture or relay credentials (MITRE ATT&CK T1557.001).
+  Mitigation: disable LLMNR via Group Policy and NetBIOS over TCP/IP.
+- **SSDP** is UPnP discovery. It exposes devices and can be abused for
+  reflection/amplification.
 
-## Objective
+## Setup
 
-Use a small Python helper to count UDP packets associated with NBNS, LLMNR, and SSDP by source address, then compare the counts with Wireshark. The exercise demonstrates triage automation, not protocol validation or a security verdict.
+Windows (PowerShell):
 
-## Environment
+    python -m venv .venv
+    .\.venv\Scripts\Activate.ps1
+    pip install -r requirements.txt
 
-- **System:** Record operating system, Python version, and capture provenance during the rerun.
-- **Dependency:** Scapy; record the installed version.
-- **Input:** An authorized local PCAP/PCAPNG kept outside the repository.
-- **Script:** [`count_protocols.py`](count_protocols.py).
+macOS/Linux:
 
-Create a virtual environment and install Scapy:
+    python3 -m venv .venv
+    source .venv/bin/activate
+    pip install -r requirements.txt
 
-```powershell
-py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install scapy
-```
+## Quick demo (no real data needed)
 
-## Findings / Baseline
+    python samples/make_sample_pcap.py
+    python count_protocols.py samples/demo.pcap
 
-- **Prior results:** None recorded. The starter parser has not been executed or validated.
-- **Baseline to collect:** Record the authorized capture source, packet counts, Wireshark comparison, and any discrepancies.
-- The parser classifies by UDP port: NBNS 137, LLMNR 5355, and SSDP 1900. It does not validate packet payloads.
+Output (documentation addresses only):
 
-## Action / Hardening
+    protocol,source_ip,packet_count
+    LLMNR,2001:db8::10,4
+    NBNS,192.0.2.10,12
+    SSDP,192.0.2.11,3
 
-Run the helper against a private, authorized capture:
+## Usage
 
-```powershell
-.\.venv\Scripts\python.exe .\count_protocols.py "C:\path\to\private-capture.pcapng"
-```
+    python count_protocols.py <capture_file>
+    python compare_counts.py <before.csv> <after.csv>
 
-The designed output is CSV with `protocol`, `source_ip`, and `packet_count` columns. The script does not print payloads or write another capture, but its source addresses still require sanitization before publication.
+`compare_counts.py` totals each protocol across all sources and reports the change,
+for before/after hardening comparisons. Keep real captures outside the repo
+(for example `~/LabCaptures`); they are excluded by `.gitignore`.
 
-## Verification
+## Exit codes (both tools)
 
-- **Status:** Not verified — rerun required.
-- Record Python and Scapy versions, the exact command, capture authorization, actual output, and Wireshark filters/results.
-- Test IPv4 and IPv6, source- and destination-port matches, empty captures, missing files, and corrupt or unsupported captures.
-- Explain discrepancies and possible false positives caused by port-based classification.
-- **Evidence:** None claimed. Add only fresh, reviewed, sanitized test output.
-- **Limitations:** A matching port does not prove protocol semantics, malicious activity, or intent.
+| Code | Meaning                         |
+|------|---------------------------------|
+| 0    | Success                         |
+| 1    | Capture/CSV read or parse error |
+| 2    | Usage error or file not found   |
 
-## Study Notes
+Errors go to stderr.
 
-- Explain how aggregate counts differ from payload inspection.
-- Describe what the parser can and cannot conclude.
-- Identify how IP pseudonymization affects comparison with Wireshark.
+## Case study
 
-## References
+[Windows 11 name-resolution hardening, before/after](docs/case-study-win11-name-resolution.md)
 
-- See the public [Scapy documentation](https://scapy.readthedocs.io/).
+## Limitations
+
+- A packet whose ports match two tracked protocols (for example 137 and 1900) is
+  counted once under each, so totals can exceed the packet count.
+- Queries and responses are counted together; payloads are not parsed.
+- No timestamps, so rates over time are not reported.
+
+## Tests and CI
+
+    python -m unittest discover -v
+
+11 unit tests use synthetic packets with RFC 5737 / RFC 3849 documentation
+addresses. CI runs the tests, `ruff`, and a demo-output check on Linux, macOS,
+and Windows.
+
+## Responsible use
+
+Analyze only captures you own or are authorized to inspect.
+
+## License
+
+MIT

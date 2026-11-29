@@ -1,0 +1,38 @@
+name: pcap-protocol-counter tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "02-network-and-host-hardening/network-security/labs/pcap-protocol-counter/**"
+      - ".github/workflows/pcap-protocol-counter.yml"
+  pull_request:
+    paths:
+      - "02-network-and-host-hardening/network-security/labs/pcap-protocol-counter/**"
+      - ".github/workflows/pcap-protocol-counter.yml"
+
+defaults:
+  run:
+    working-directory: 02-network-and-host-hardening/network-security/labs/pcap-protocol-counter
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - run: ruff check .
+      - run: python -m unittest discover -v
+      - name: Demo output matches committed sample
+        shell: bash
+        run: |
+          python samples/make_sample_pcap.py
+          python count_protocols.py samples/demo.pcap | tr -d '\r' | diff - samples/demo_output.csv

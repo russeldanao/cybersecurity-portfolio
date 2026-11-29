@@ -1,94 +1,75 @@
-#!/usr/bin/env python3
-"""Count NBNS, LLMNR, and SSDP UDP packets by source IP in a PCAP/PCAPNG.
-
-This is a local triage helper, not a protocol validator or security verdict.
-It prints aggregate protocol/source/count rows and never prints packet payloads.
-"""
-
-from __future__ import annotations
-
-import argparse
 import csv
 import sys
 from collections import Counter
 from pathlib import Path
-from typing import Iterable
 
-try:
-    from scapy.all import IP, IPv6, UDP, PcapReader
-except ImportError as exc:  # pragma: no cover - exercised when dependency is absent
-    print(
-        "Scapy is required. Install it in a virtual environment with: "
-        "python -m pip install scapy",
-        file=sys.stderr,
-    )
-    raise SystemExit(2) from exc
+from scapy.all import IP, UDP, IPv6, rdpcap
 
 PROTOCOL_PORTS = {
-    137: "NBNS",
-    5355: "LLMNR",
-    1900: "SSDP",
+    "NBNS": 137,
+    "LLMNR": 5355,
+    "SSDP": 1900,
 }
 
 
-def source_ip(packet) -> str | None:
-    """Return the packet's IPv4/IPv6 source address, or None if unavailable."""
-    if IP in packet:
-        return str(packet[IP].src)
-    if IPv6 in packet:
-        return str(packet[IPv6].src)
+def _extract_source_ip(packet):
+    if packet.haslayer(IP):
+        src = getattr(packet[IP], "src", None)
+        if src:
+            return str(src)
+    if packet.haslayer(IPv6):
+        src = getattr(packet[IPv6], "src", None)
+        if src:
+            return str(src)
     return None
 
 
-def count_packets(packets: Iterable) -> Counter[tuple[str, str]]:
-    """Count packets by protocol and source IP when either UDP port matches."""
-    counts: Counter[tuple[str, str]] = Counter()
-
+def count_packets(packets):
+    counts = Counter()
     for packet in packets:
-        if UDP not in packet:
+        if not packet.haslayer(UDP):
+            continue
+        src_ip = _extract_source_ip(packet)
+        if not src_ip:
             continue
 
-        src = source_ip(packet)
-        if src is None:
-            continue
+        udp_layer = packet[UDP]
+        ports = {getattr(udp_layer, "sport", None), getattr(udp_layer, "dport", None)}
 
-        udp = packet[UDP]
-        matched_protocols = {
-            PROTOCOL_PORTS[port]
-            for port in (int(udp.sport), int(udp.dport))
-            if port in PROTOCOL_PORTS
-        }
-        for protocol in matched_protocols:
-            counts[(protocol, src)] += 1
-
+        for protocol, target_port in PROTOCOL_PORTS.items():
+            if target_port in ports:
+                counts[(protocol, src_ip)] += 1
     return counts
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "capture",
-        type=Path,
-        help="path to a local PCAP or PCAPNG file (keep raw captures private)",
-    )
-    args = parser.parse_args()
+def _write_csv(counts, stream=sys.stdout):
+    writer = csv.writer(stream, lineterminator="\n")
+    writer.writerow(["protocol", "source_ip", "packet_count"])
+    for protocol, src_ip in sorted(counts.keys()):
+        writer.writerow([protocol, src_ip, counts[(protocol, src_ip)]])
 
-    if not args.capture.is_file():
-        parser.error(f"capture file not found: {args.capture}")
+
+def main(argv=None):
+    args = sys.argv[1:] if argv is None else argv
+    if len(args) != 1:
+        print("Usage: count_protocols.py <capture_file>", file=sys.stderr)
+        return 2
+
+    capture_path = Path(args[0])
+    if not capture_path.is_file():
+        print(f"Error: capture file not found: {capture_path}", file=sys.stderr)
+        return 2
 
     try:
-        with PcapReader(str(args.capture)) as reader:
-            counts = count_packets(reader)
-    except (OSError, ValueError) as exc:
-        print(f"Unable to read capture: {exc}", file=sys.stderr)
+        packets = rdpcap(str(capture_path))
+    except Exception as exc:
+        print(f"Unable to read capture {capture_path}: {exc}", file=sys.stderr)
         return 1
 
-    writer = csv.writer(sys.stdout, lineterminator="\n")
-    writer.writerow(("protocol", "source_ip", "packet_count"))
-    for (protocol, source), packet_count in sorted(counts.items()):
-        writer.writerow((protocol, source, packet_count))
+    counts = count_packets(packets)
+    _write_csv(counts, sys.stdout)
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())

@@ -1,0 +1,3 @@
+protocol,before,after,change
+LLMNR,40,0,-40
+NBNS,15,0,-15
