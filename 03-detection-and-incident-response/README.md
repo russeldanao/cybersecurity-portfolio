@@ -4,17 +4,21 @@ Public case studies, defensive detection notes, and blue-team lab drafts. Histor
 
 ## Contents
 
-- [Snort IDS lab study guide](labs/snort-ids.md)
-- [Pentbox honeypot log-analysis study guide](labs/pentbox-honeypot.md)
-- [LLMNR/NBT-NS poisoning lab study guide](labs/llmnr-poisoning-responder.md)
-- [DDoS, EternalBlue, and SMBGhost detection/mitigation notes](notes/ddos-eternalblue-smbghost-vulnerabilities.md)
-- [Malware detection and host triage](malware-detection-host-triage/README.md)
-- [Endpoint logging and detection](endpoint-logging-and-detection/README.md)
-- [Sysmon and Wazuh detection](sysmon-wazuh-detection/README.md)
-- [Case studies](case-studies/)
-- [Network case studies](network-case-studies/)
-- [Assessment and defensive study notes](notes/assessment-and-defense-overview.md)
+### Hands-On Labs
+- [Wazuh Home SOC Lab](labs/wazuh-home-soc-lab/) — self-built Wazuh SIEM, isolated attacker VM, SSH brute-force simulation, file integrity monitoring, and one custom correlation rule written and validated from a real detection gap. See also: [sysmon-wazuh-detection](sysmon-wazuh-detection/) for the Sysmon-specific detection rules.
 
-## Planned work
+### Study Guides, Detection Notes & Case Studies
+- Snort IDS lab study guide
+- Pentbox honeypot log-analysis study guide
+- LLMNR/NBT-NS poisoning lab study guide
+- DDoS, EternalBlue, and SMBGhost detection/mitigation notes
+- Malware detection and host triage
+- Endpoint logging and detection
+- Sysmon and Wazuh detection
+- Case studies
+- Network case studies
+- Assessment and defensive study notes
 
-Create sanitized incident-response case studies with alert triage, a timeline, IOCs, containment, recovery, and lessons learned. Use the [lab study template](../LAB-STUDY-TEMPLATE.md) for experiments.
+## Planned Work
+
+Create sanitized incident-response case studies with alert triage, a timeline, IOCs, containment, recovery, and lessons learned. Use the lab study template for experiments.
