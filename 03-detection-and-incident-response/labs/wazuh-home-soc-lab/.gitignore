@@ -1,0 +1,18 @@
+# Never commit unredacted originals or raw tool output from this lab.
+originals/
+unredacted/
+raw/
+scans/
+*.gnmap
+*.nmap
+!detections/*.xml
+*.pcap
+*.pcapng
+*.bak
+*.vmdk
+*.vmx
+*.vmsd
+*.vmsn
+*.nvram
+.DS_Store
+Thumbs.db

@@ -1,0 +1,13 @@
+<!-- Custom Wazuh rule added to /var/ossec/etc/rules/local_rules.xml (Phase 6).
+     Fires at level 10 when one source IP causes 4 sshd authentication failures
+     (rule 5760) within 60 seconds. Detects and alerts only; it does not block. -->
+<group name="local,sshd,authentication_failures,">
+  <rule id="100100" level="10" frequency="4" timeframe="60">
+    <if_matched_sid>5760</if_matched_sid>
+    <same_source_ip />
+    <description>Lab: 4+ SSH authentication failures from the same source IP within 60s (possible brute force)</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+  </rule>
+</group>
