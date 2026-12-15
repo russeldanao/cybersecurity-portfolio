@@ -1,4 +1,5 @@
-# Wazuh Home SOC Lab
+# Wazuh Home SOC Lab 
+![Wazuh Home SOC Lab](images/banner.png)
 
 A self-built detection lab: Wazuh SIEM monitoring a real endpoint, attacked from an isolated Kali VM, with the detection gaps it exposed closed by a custom correlation rule I wrote and tested myself.
 
