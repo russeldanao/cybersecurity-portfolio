@@ -5,7 +5,7 @@ Network and endpoint study guides, with lab procedures intended for safe local r
 ## Contents
 
 - [Computer Networks](computer-networks/README.md)
-- [Name Resolution and Discovery lab study guide](network-security/labs/name-resolution-and-discovery/README.md)
+- [Name Resolution and Discovery lab study guide](network-security/labs/name-resolution-and-discovery/README.md) Study guide and lab procedures covering NBNS, LLMNR, and SSDP (`name-resolution-and-discovery/`)
 - [PCAP Protocol Counter](network-security/labs/pcap-protocol-counter/README.md): Python/Scapy tool that counts NBNS, LLMNR, and SSDP per source IP and compares before/after captures; unit-tested, with CI and a case study
 - [Wireless assessment lab](network-security/labs/wireless-assessment/README.md)
 - [Cryptography and data integrity lab pathway](network-security/labs/cryptography-and-integrity/README.md)
@@ -13,9 +13,11 @@ Network and endpoint study guides, with lab procedures intended for safe local r
 - [Network security study guides](network-security/study-guides/overview.md)
 - [Sanitization policy](../docs/sanitization-policy.md)
 
-## Planned work
+## Planned Work
 
-- Re-run a Windows 11 baseline and document configuration verification.
-- Re-run Wireshark checks for NBNS, LLMNR, SSDP, and DHCP using sanitized lab data.
+- Re-run a **Windows 11 baseline** and document configuration verification (`windows-network-hardening/`).
+- Re-run **Wireshark checks** for NBNS, LLMNR, SSDP, and DHCP using sanitized lab data.
 
-Use the [lab study template](../LAB-STUDY-TEMPLATE.md) and keep all testing within systems and networks you own or are authorized to assess.
+## Usage & Scope
+
+Use the lab study template for new or re-run entries, and keep all testing strictly within systems and networks you own or are explicitly authorized to assess.
